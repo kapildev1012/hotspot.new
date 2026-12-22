@@ -3,6 +3,20 @@ import dotenv from 'dotenv';
 // Load environment variables
 dotenv.config();
 
+const DEFAULT_SECRET = /^(your-super-secret|dev-jwt|change|replace|example|secret)/i;
+
+// In production the JWT secrets must be explicitly set to strong, non-placeholder values.
+function requireSecret(name: 'JWT_SECRET' | 'JWT_REFRESH_SECRET', devFallback: string): string {
+  const v = process.env[name];
+  if (process.env.NODE_ENV === 'production') {
+    if (!v || v.length < 32 || DEFAULT_SECRET.test(v)) {
+      throw new Error(`${name} must be set to a random value of at least 32 characters in production`);
+    }
+    return v;
+  }
+  return v || devFallback;
+}
+
 export const config = {
   // Server
   port: parseInt(process.env.PORT || '5000', 10),
@@ -16,8 +30,8 @@ export const config = {
   redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
   
   // JWT
-  jwtSecret: process.env.JWT_SECRET || 'your-super-secret-jwt-key',
-  jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'your-super-secret-refresh-key',
+  jwtSecret: requireSecret('JWT_SECRET', 'dev-only-jwt-secret-do-not-use-in-production'),
+  jwtRefreshSecret: requireSecret('JWT_REFRESH_SECRET', 'dev-only-refresh-secret-do-not-use-in-production'),
   jwtExpire: process.env.JWT_EXPIRE || '24h',
   jwtRefreshExpire: process.env.JWT_REFRESH_EXPIRE || '7d',
   

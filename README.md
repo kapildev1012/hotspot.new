@@ -72,11 +72,11 @@ A comprehensive full-stack inventory management system built with modern web tec
 
 #### Backend (.env)
 ```
-MONGO_URI=mongodb+srv://kapildev16june:kapildev16june@cluster0.sem9x.mongodb.net/smartstock
-JWT_SECRET=greatstack
-CLOUDINARY_CLOUD_NAME=dkdkibeel
+MONGODB_URI=mongodb+srv://<user>:<password>@<your-cluster>.mongodb.net/smartstock
+JWT_SECRET=<generate-with-openssl-rand-hex-32>
+CLOUDINARY_CLOUD_NAME=<your-cloud-name>
 ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=greatstack123
+ADMIN_PASSWORD=<choose-a-strong-password>
 ```
 
 #### Frontend (.env)

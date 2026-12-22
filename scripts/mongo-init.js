@@ -1,15 +1,19 @@
 // MongoDB initialization script
 db = db.getSiblingDB('smartstock');
 
-// Create application user
-db.createUser({
-    user: 'smartstock_user',
-    pwd: 'smartstock_password',
-    roles: [{
-        role: 'readWrite',
-        db: 'smartstock'
-    }]
-});
+// Optional least-privilege application user. The password comes from the MONGO_APP_PASSWORD
+// environment variable (see .env.example); if it is not set, no extra user is created
+// (the app connects with the root credentials from docker-compose).
+const appPassword = (typeof process !== 'undefined' && process.env && process.env.MONGO_APP_PASSWORD) || '';
+if (appPassword) {
+    db.createUser({
+        user: 'smartstock_user',
+        pwd: appPassword,
+        roles: [{ role: 'readWrite', db: 'smartstock' }]
+    });
+} else {
+    print('MONGO_APP_PASSWORD not set: skipping creation of smartstock_user');
+}
 
 // Create indexes for better performance
 db.users.createIndex({ email: 1 }, { unique: true });

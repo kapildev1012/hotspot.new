@@ -53,3 +53,16 @@ temp/
 
 # Docker
 .dockerignore
+# --- Added by security cleanup ---
+# dependencies
+# environment & secrets (never commit)
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+# build output
+.next/
+# OS / editor

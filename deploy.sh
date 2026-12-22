@@ -55,7 +55,7 @@ check_env_file() {
         print_warning ".env file not found. Creating from .env.example..."
         cp .env.example .env
         print_warning "Please edit the .env file with your actual configuration values!"
-        print_warning "Especially change the JWT secrets and database passwords!"
+        print_warning "Set MONGO_ROOT_PASSWORD, REDIS_PASSWORD, JWT_SECRET and JWT_REFRESH_SECRET (docker-compose refuses to start without them)."
         read -p "Press enter to continue after editing .env file..."
     fi
     print_success "Environment file exists"
@@ -168,9 +168,10 @@ backup_database() {
     backup_file="backups/smartstock_backup_$(date +%Y%m%d_%H%M%S).gz"
     
     # Create MongoDB dump
-    docker-compose exec mongodb mongodump --authenticationDatabase admin \
-        --username admin --password password123 \
-        --db smartstock --gzip --archive=/tmp/backup.gz
+    # Credentials come from the container's environment (set via .env); never put them on the command line
+    docker-compose exec -T mongodb sh -c 'mongodump --authenticationDatabase admin \
+        --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+        --db smartstock --gzip --archive=/tmp/backup.gz'
     
     # Copy backup from container
     docker cp smartstock_mongodb:/tmp/backup.gz "$backup_file"
@@ -198,9 +199,9 @@ restore_database() {
     docker cp "$backup_file" smartstock_mongodb:/tmp/restore.gz
     
     # Restore database
-    docker-compose exec mongodb mongorestore --authenticationDatabase admin \
-        --username admin --password password123 \
-        --drop --gzip --archive=/tmp/restore.gz
+    docker-compose exec -T mongodb sh -c 'mongorestore --authenticationDatabase admin \
+        --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+        --drop --gzip --archive=/tmp/restore.gz'
     
     print_success "Database restored successfully"
 }
